@@ -1,0 +1,30 @@
+{
+  "kayisi": {
+    "isim": "Kayısı",
+    "evre": "Çiçeklenme",
+    "kritik_esik": 20.0,
+    "onlem": "dumanlama",
+    "aciklama": "Kayısı çiçekleri -2°C altında donma riski taşır"
+  },
+  "findik": {
+    "isim": "Fındık",
+    "evre": "Küpe Dönemi",
+    "kritik_esik": -3.0,
+    "onlem": "dumanlama",
+    "aciklama": "Fındık küpeleri -3°C altında zarar görür"
+  },
+  "muz": {
+    "isim": "Muz",
+    "evre": "Büyüme",
+    "kritik_esik": 5.0,
+    "onlem": "örtme",
+    "aciklama": "Muz bitkisi 5°C altında soğuk stresine girer, 2°C altında ciddi zarar görür"
+  },
+  "narenciye": {
+    "isim": "Narenciye",
+    "evre": "Meyve",
+    "kritik_esik": -2.0,
+    "onlem": "yağmurlama",
+    "aciklama": "Narenciye meyveleri -2°C altında donma riski taşır"
+  }
+}

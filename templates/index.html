@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KokZeka AgriAlert — Don Uyarı Sistemi</title>
+  <style>
+    /* ── Reset & Temel ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50:  #f0fdf4;
+      --green-100: #dcfce7;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --red-50:    #fef2f2;
+      --red-100:   #fee2e2;
+      --red-500:   #ef4444;
+      --red-600:   #dc2626;
+      --orange-100:#ffedd5;
+      --orange-500:#f97316;
+      --blue-50:   #eff6ff;
+      --blue-100:  #dbeafe;
+      --blue-500:  #3b82f6;
+      --blue-600:  #2563eb;
+      --gray-50:   #f9fafb;
+      --gray-100:  #f3f4f6;
+      --gray-200:  #e5e7eb;
+      --gray-300:  #d1d5db;
+      --gray-500:  #6b7280;
+      --gray-700:  #374151;
+      --gray-900:  #111827;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+      --radius:    12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #cbd5e1;
+      min-height: 100vh;
+      color: var(--gray-900);
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ── Mobil çerçeve ───────────────────────────────────────────────────── */
+    .phone-wrap {
+      width: 100%;
+      max-width: 390px;
+      min-height: 780px;
+      background: #fff;
+      border-radius: 44px;
+      box-shadow: 0 0 0 10px #1c1c1e, 0 30px 60px rgba(0,0,0,.4);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dynamic island */
+    .phone-wrap::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 34px;
+      background: #1c1c1e;
+      border-radius: 20px;
+      z-index: 100;
+    }
+
+    /* Sahte status bar */
+    .status-bar {
+      background: var(--green-700);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 52px 24px 10px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+    .status-bar .time { font-size: .85rem; font-weight: 700; }
+
+    /* ── Layout ─────────────────────────────────────────────────────────── */
+    .container { flex: 1; padding: 0 16px 32px; }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--green-700) 0%, var(--green-500) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 12px 16px 16px;
+      margin-bottom: 0;
+    }
+    header .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    header .logo {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    header p {
+      color: rgba(255,255,255,.8);
+      margin-top: 3px;
+      font-size: .78rem;
+    }
+
+    /* ── Card ───────────────────────────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 12px;
+      border: 1px solid var(--gray-100);
+    }
+    .card h2 {
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Form ───────────────────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: .95rem;
+      color: var(--gray-900);
+      background: #fff;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.15);
+    }
+
+    /* ── Buton ──────────────────────────────────────────────────────────── */
+    .btn-analyze {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      background: var(--green-600);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-analyze:hover:not(:disabled) { background: var(--green-700); }
+    .btn-analyze:active:not(:disabled) { transform: scale(.99); }
+    .btn-analyze:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── Spinner ────────────────────────────────────────────────────────── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading .spinner { display: block; }
+    .loading .btn-icon { display: none; }
+
+    /* ── Sonuç Kartları ─────────────────────────────────────────────────── */
+    #result { display: none; }
+
+    .result-safe {
+      background: var(--green-50);
+      border: 2px solid var(--green-500);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .result-safe .icon { font-size: 2.2rem; flex-shrink: 0; }
+    .result-safe h3 { color: var(--green-700); font-size: 1.15rem; font-weight: 700; }
+    .result-safe p  { color: var(--green-700); margin-top: 4px; font-size: .95rem; }
+
+    .result-alert {
+      background: var(--red-50);
+      border: 2px solid var(--red-500);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .result-alert .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .result-alert .icon { font-size: 2rem; }
+    .result-alert h3 { color: var(--red-600); font-size: 1.15rem; font-weight: 700; }
+
+    .temp-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .temp-chip {
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 1.5px solid var(--red-100);
+    }
+    .temp-chip .label { font-size: .72rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .temp-chip .value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .temp-chip .value.danger { color: var(--red-600); }
+    .temp-chip .value.threshold { color: var(--orange-500); }
+    .temp-chip .value.delta { color: var(--gray-700); }
+
+    .advice-box {
+      background: #fff;
+      border-left: 4px solid var(--red-500);
+      border-radius: 0 8px 8px 0;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .advice-box .advice-label {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+    }
+    .advice-box p { color: var(--gray-700); line-height: 1.6; }
+
+    .telegram-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .8rem;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* ── Feedback ───────────────────────────────────────────────────────── */
+    .feedback-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-feedback {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 20px;
+      border: 1.5px solid;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      transition: all .15s;
+      text-align: center;
+    }
+    .btn-feedback.helpful  { border-color: var(--green-500); color: var(--green-600); }
+    .btn-feedback.helpful:hover  { background: var(--green-50); }
+    .btn-feedback.false    { border-color: var(--red-300, #fca5a5); color: var(--red-500); }
+    .btn-feedback.false:hover    { background: var(--red-50); }
+    .btn-feedback:disabled { opacity: .45; cursor: not-allowed; }
+    .feedback-msg {
+      font-size: .85rem;
+      font-weight: 600;
+      display: none;
+      text-align: center;
+      width: 100%;
+      padding: 6px 0;
+    }
+    .feedback-msg.ok  { color: var(--green-600); }
+    .feedback-msg.sorry { color: var(--gray-500); }
+
+    /* ── Accordion (Saatlik Tahmin) ─────────────────────────────────────── */
+    #forecast-section { display: none; }
+
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      padding: 14px 20px;
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 0;
+    }
+    .accordion-header:hover { background: var(--gray-100); }
+    .accordion-arrow {
+      transition: transform .25s;
+      font-style: normal;
+      font-size: .75rem;
+    }
+    .accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+    .accordion-body {
+      display: none;
+      overflow-x: auto;
+      border: 1px solid var(--gray-200);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .accordion-body.open { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+      min-width: 340px;
+    }
+    thead th {
+      background: var(--gray-50);
+      padding: 8px 12px;
+      text-align: left;
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--gray-500);
+      border-bottom: 1.5px solid var(--gray-200);
+    }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .temp-cold { color: var(--blue-500); font-weight: 700; }
+    .temp-warn  { color: var(--orange-500); font-weight: 700; }
+    .temp-danger{ color: var(--red-600); font-weight: 700; }
+
+    /* ── Hata kutusu ────────────────────────────────────────────────────── */
+    .error-box {
+      background: #fff7ed;
+      border: 1.5px solid var(--orange-500);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      color: #9a3412;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .error-box strong { display: block; margin-bottom: 2px; }
+
+    /* ── Footer ─────────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: .75rem;
+      color: var(--gray-500);
+      border-top: 1px solid var(--gray-100);
+      margin-top: auto;
+      /* Home indicator çubuğu için boşluk */
+      padding-bottom: 28px;
+    }
+
+    /* Home indicator */
+    footer::after {
+      content: '';
+      display: block;
+      width: 120px;
+      height: 5px;
+      background: var(--gray-300);
+      border-radius: 3px;
+      margin: 12px auto 0;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-wrap">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="time" id="clock">09:41</span>
+    <span>KokZeka</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="title-row">
+      <span class="logo">🌱</span>
+      <h1>Kök Zeka Uyarı Sistemi</h1>
+    </div>
+    <p>Gerçek zamanlı AI don uyarı sistemi</p>
+  </header>
+
+<div class="container">
+
+  <!-- FORM KARTI -->
+  <div class="card">
+    <h2>🔍 Analiz Parametreleri</h2>
+    <div class="form-grid">
+      <div>
+        <label for="city-select">Şehir</label>
+        <select id="city-select" onchange="onCityChange()">
+          {% for city in cities %}
+          <option value="{{ city }}" {% if city == 'malatya' %}selected{% endif %}>
+            {{ city | capitalize }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="crop-select">Ürün</label>
+        <select id="crop-select">
+          {% for key, name in crops.items() %}
+          <option value="{{ key }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn-analyze" id="analyze-btn" onclick="analyze()">
+      <span class="btn-icon">📡</span>
+      <span class="spinner"></span>
+      <span class="btn-label">Analiz Et</span>
+    </button>
+  </div>
+
+  <!-- SONUÇ ALANI -->
+  <div id="result"></div>
+
+  <!-- HAVA TAHMİNİ ACCORDION -->
+  <div id="forecast-section">
+    <div class="accordion-header" id="forecast-toggle" onclick="toggleForecast()">
+      <span>🌤️ Saatlik Tahmin</span>
+      <i class="accordion-arrow">▼</i>
+    </div>
+    <div class="accordion-body" id="forecast-body-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Saat</th>
+            <th>Sıcaklık</th>
+            <th>Nem</th>
+            <th>Rüzgar</th>
+          </tr>
+        </thead>
+        <tbody id="forecast-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div> <!-- /container -->
+
+<footer>
+  Kök Zeka · OpenWeatherMap + Claude AI
+</footer>
+
+</div> <!-- /phone-wrap -->
+
+<script>
+// Saat göstergesi
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = h + ':' + m;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// Şehir → varsayılan ürün eşlemesi
+const CITY_DEFAULT_CROP = {
+  'malatya': 'kayisi',
+  'ordu':     'findik',
+  'antalya':  'muz',
+  'mersin':   'narenciye',
+};
+
+function onCityChange() {
+  const city = document.getElementById('city-select').value;
+  const defaultCrop = CITY_DEFAULT_CROP[city];
+  if (defaultCrop) {
+    document.getElementById('crop-select').value = defaultCrop;
+  }
+}
+
+async function analyze() {
+  const city = document.getElementById('city-select').value;
+  const crop = document.getElementById('crop-select').value;
+  const btn  = document.getElementById('analyze-btn');
+  const resultEl = document.getElementById('result');
+  const forecastSection = document.getElementById('forecast-section');
+
+  // Yükleniyor durumu
+  btn.classList.add('loading');
+  btn.disabled = true;
+  btn.querySelector('.btn-label').textContent = 'Analiz ediliyor…';
+  resultEl.style.display = 'none';
+  forecastSection.style.display = 'none';
+
+  try {
+    const resp = await fetch('/check-alert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, crop }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: 'Sunucu hatası' }));
+      throw new Error(err.detail || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    renderResult(data);
+    renderForecast(data.hourly_forecast, data.threshold_c);
+
+  } catch (err) {
+    renderError(err.message);
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    btn.querySelector('.btn-label').textContent = 'Tekrar Analiz Et';
+  }
+}
+
+function renderResult(data) {
+  const el = document.getElementById('result');
+  el.style.display = 'block';
+
+  if (!data.alert) {
+    el.innerHTML = `
+      <div class="result-safe">
+        <div class="icon">✅</div>
+        <div>
+          <h3>Don Riski Yok</h3>
+          <p>
+            <strong>${escHtml(data.city)}</strong> için beklenen minimum sıcaklık
+            <strong>${data.min_temp_c.toFixed(1)}°C</strong> —
+            ${escHtml(data.crop)} kritik eşiği <strong>${data.threshold_c.toFixed(1)}°C</strong>.
+            Bahçeniz güvende.
+          </p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const delta = (data.min_temp_c - data.threshold_c).toFixed(1);
+  const deltaSign = delta < 0 ? '' : '+';
+
+  el.innerHTML = `
+    <div class="result-alert">
+      <div class="alert-header">
+        <div class="icon">🚨</div>
+        <div>
+          <h3>DON UYARISI — ${escHtml(data.city.toUpperCase())}</h3>
+        </div>
+      </div>
+
+      <div class="temp-row">
+        <div class="temp-chip">
+          <div class="label">Min. Sıcaklık</div>
+          <div class="value danger">${data.min_temp_c.toFixed(1)}°C</div>
+        </div>
+        <div class="temp-chip">
+          <div class="label">Kritik Eşik</div>
+          <div class="value threshold">${data.threshold_c.toFixed(1)}°C</div>
+        </div>
+        <div class="temp-chip">
+          <div class="label">Sapma</div>
+          <div class="value delta">${deltaSign}${delta}°C</div>
+        </div>
+      </div>
+
+      ${data.message ? `
+      <div class="advice-box">
+        <div class="advice-label">🤖 AI Danışman Önerisi</div>
+        <p>${escHtml(data.message)}</p>
+      </div>` : ''}
+
+      ${data.telegram_sent ? `
+      <span class="telegram-badge">✉️ Telegram bildirimi gönderildi</span>` : ''}
+
+      <div class="feedback-row" id="feedback-row">
+        <button class="btn-feedback helpful" onclick="sendFeedback('helpful', '${escHtml(data.city)}', '${escHtml(data.crop)}')">✅ Faydalıydı</button>
+        <button class="btn-feedback false"   onclick="sendFeedback('false_alarm', '${escHtml(data.city)}', '${escHtml(data.crop)}')">❌ Yanlış Uyarı</button>
+      </div>
+      <div class="feedback-msg ok"    id="feedback-ok">Teşekkürler! 🙏</div>
+      <div class="feedback-msg sorry" id="feedback-sorry">Üzgünüz, bir sonrakinde daha iyi olacağız 🙏</div>
+    </div>`;
+}
+
+function renderForecast(hourly, threshold) {
+  const section = document.getElementById('forecast-section');
+  const tbody   = document.getElementById('forecast-body');
+  if (!hourly || hourly.length === 0) return;
+
+  tbody.innerHTML = hourly.map(p => {
+    let cls = '';
+    if (p.temp_c <= threshold)           cls = 'temp-danger';
+    else if (p.temp_c <= threshold + 2)  cls = 'temp-warn';
+    else if (p.temp_c <= 5)              cls = 'temp-cold';
+
+    return `
+      <tr>
+        <td>${escHtml(p.time)}</td>
+        <td class="${cls}">${p.temp_c.toFixed(1)}°C</td>
+        <td>%${p.humidity_pct}</td>
+        <td>${p.wind_kmh.toFixed(1)} km/s</td>
+      </tr>`;
+  }).join('');
+
+  section.style.display = 'block';
+}
+
+function renderError(msg) {
+  const el = document.getElementById('result');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="error-box">
+      <span>⚠️</span>
+      <div>
+        <strong>Bir hata oluştu</strong>
+        ${escHtml(msg)}
+      </div>
+    </div>`;
+}
+
+async function sendFeedback(rating, city, crop) {
+  document.getElementById('feedback-row').style.display = 'none';
+
+  await fetch('/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ city, crop, rating }),
+  });
+
+  const msgId = rating === 'helpful' ? 'feedback-ok' : 'feedback-sorry';
+  document.getElementById(msgId).style.display = 'block';
+}
+
+function toggleForecast() {
+  const header = document.getElementById('forecast-toggle');
+  const body   = document.getElementById('forecast-body-wrap');
+  header.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function escHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
